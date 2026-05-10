@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦬 Bison Trüppli – Nachtessen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f3;
+    --surface: #ffffff;
+    --surface2: #f4f1ea;
+    --border: #e8e3d8;
+    --text: #1c1a16;
+    --text2: #6b6557;
+    --text3: #a09890;
+    --accent: #8b5e3c;
+    --accent-light: #f5ede4;
+    --gold: #c4922a;
+    --gold-light: #fdf6e8;
+    --danger: #a33535;
+    --danger-light: #fdf0f0;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    background: var(--text);
+    color: white;
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-logo { font-size: 26px; }
+  .header-name { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 500; letter-spacing: 0.02em; }
+  .header-sub { font-size: 12px; opacity: 0.55; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* Main layout */
+  .main { max-width: 840px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--text3); background: var(--surface2); }
+  .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn-primary:hover { background: #7a5234; border-color: #7a5234; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .btn-ghost { border-color: transparent; background: transparent; }
+  .btn-ghost:hover { background: var(--surface2); border-color: var(--border); }
+  .btn-danger { color: var(--danger); border-color: #f0c0c0; }
+  .btn-danger:hover { background: var(--danger-light); }
+
+  /* Action bar */
+  .action-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.75rem; flex-wrap: wrap; gap: 12px;
+  }
+  .action-bar-left { display: flex; align-items: center; gap: 10px; }
+  .count-badge {
+    font-size: 13px; color: var(--text2);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 99px; padding: 3px 10px;
+  }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); overflow: hidden;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+  .card-img {
+    height: 170px; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; overflow: hidden;
+  }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; }
+
+  .card-body { padding: 1.1rem 1.25rem 1.25rem; }
+  .card-restaurant { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+  .card-meta { font-size: 12.5px; color: var(--text2); display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .card-meta span { display: flex; align-items: center; gap: 3px; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .stars { letter-spacing: 2px; font-size: 15px; }
+  .star-on { color: var(--gold); }
+  .star-off { color: var(--border); }
+  .participants-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .chip {
+    font-size: 11px; padding: 2px 8px; border-radius: 99px;
+    background: var(--accent-light); color: var(--accent);
+    border: 1px solid #e8d0bc; font-weight: 500;
+  }
+  .chip-more { background: var(--surface2); color: var(--text3); border-color: var(--border); }
+
+  /* Empty */
+  .empty { text-align: center; padding: 5rem 2rem; }
+  .empty-icon { font-size: 56px; margin-bottom: 1rem; }
+  .empty h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 0.5rem; }
+  .empty p { color: var(--text2); font-size: 14px; margin-bottom: 1.5rem; }
+
+  /* Detail */
+  .detail-back { margin-bottom: 1.5rem; }
+  .detail-photos { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 1.75rem; padding-bottom: 4px; }
+  .detail-photos img { height: 240px; border-radius: var(--radius); object-fit: cover; flex-shrink: 0; box-shadow: var(--shadow); }
+  .detail-photo-placeholder {
+    height: 180px; background: var(--surface2); border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center; font-size: 48px;
+    border: 1px solid var(--border); color: var(--text3);
+  }
+  .detail-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 500; margin-bottom: 0.25rem; }
+  .detail-subtitle { color: var(--text2); font-size: 14px; margin-bottom: 1.5rem; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .detail-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .detail-section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 10px; font-weight: 500; }
+  .detail-row { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--surface2); font-size: 14px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .lbl { color: var(--text2); min-width: 110px; flex-shrink: 0; }
+  .detail-comment { font-size: 14px; color: var(--text2); line-height: 1.7; font-style: italic; }
+  .detail-stars { font-size: 22px; letter-spacing: 3px; }
+  .detail-actions { display: flex; gap: 8px; margin-top: 1.5rem; }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(28,26,22,0.5);
+    z-index: 200; display: flex; align-items: flex-start;
+    justify-content: center; padding: 2rem 1rem; overflow-y: auto;
+    backdrop-filter: blur(2px);
+  }
+  .modal {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); width: 100%; max-width: 540px;
+    padding: 1.75rem; box-shadow: var(--shadow-lg);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 20px; }
+  .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text3); line-height: 1; padding: 2px 4px; }
+  .modal-close:hover { color: var(--text); }
+
+  /* Form */
+  .form-group { margin-bottom: 1.1rem; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text2); margin-bottom: 7px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  input[type="text"], input[type="date"], textarea {
+    width: 100%; padding: 9px 13px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="date"]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  /* Star picker */
+  .star-picker { display: flex; gap: 6px; }
+  .star-picker button {
+    background: none; border: none; font-size: 30px; cursor: pointer;
+    color: var(--border); transition: color 0.1s, transform 0.1s; line-height: 1; padding: 0;
+  }
+  .star-picker button.on { color: var(--gold); }
+  .star-picker button:hover { transform: scale(1.2); }
+
+  /* Participants */
+  .participants-input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .participants-input-row input { flex: 1; }
+  .participants-chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 28px; }
+  .chip-removable {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 3px 6px 3px 10px; border-radius: 99px;
+    background: var(--accent-light); color: var(--accent);
+    border: 1px solid #e8d0bc; font-weight: 500;
+  }
+  .chip-rm { background: none; border: none; cursor: pointer; color: var(--accent); font-size: 15px; line-height: 1; opacity: 0.7; }
+  .chip-rm:hover { opacity: 1; }
+
+  /* Photo upload */
+  .photo-drop {
+    border: 2px dashed var(--border); border-radius: var(--radius-sm);
+    padding: 1.25rem; text-align: center; cursor: pointer;
+    color: var(--text3); font-size: 13px; transition: border-color 0.15s;
+  }
+  .photo-drop:hover { border-color: var(--accent); color: var(--accent); }
+  .photo-drop-icon { font-size: 26px; margin-bottom: 6px; }
+  .photo-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .photo-thumb { position: relative; width: 72px; height: 72px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-rm {
+    position: absolute; top: 3px; right: 3px;
+    background: rgba(28,26,22,0.65); border: none; color: white;
+    border-radius: 50%; width: 18px; height: 18px; font-size: 12px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Modal footer */
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--border); }
+
+  /* Loading / status */
+  .loading { text-align: center; padding: 4rem; color: var(--text2); }
+  .loading-spinner { font-size: 32px; animation: spin 1.5s linear infinite; display: inline-block; margin-bottom: 0.75rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: white; border-radius: var(--radius-sm);
+    padding: 10px 20px; font-size: 14px; z-index: 999;
+    animation: toastIn 0.2s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(8px); } }
+
+  /* Firebase config info box */
+  .config-box {
+    background: var(--gold-light); border: 1.5px solid #e8c86a;
+    border-radius: var(--radius); padding: 1.5rem 1.75rem; margin-bottom: 2rem;
+  }
+  .config-box h3 { font-family: 'Playfair Display', serif; font-size: 17px; margin-bottom: 0.75rem; color: #7a5c10; }
+  .config-box p { font-size: 13px; color: #7a5c10; line-height: 1.7; }
+  .config-box code { background: #faefc8; padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+  .config-box ol { margin: 0.75rem 0 0.75rem 1.25rem; font-size: 13px; color: #7a5c10; }
+  .config-box ol li { margin-bottom: 4px; }
+
+  @media (max-width: 560px) {
+    .header { padding: 1rem; }
+    .main { padding: 1.25rem 1rem 4rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .action-bar { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">🦬</div>
+    <div>
+      <div class="header-name">Bison Trüppli</div>
+      <div class="header-sub">Nachtessen-Dokumentation</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="openForm()" id="add-btn" style="display:none;">
+    + Neuer Abend
+  </button>
+</header>
+
+<main class="main">
+  <div id="firebase-config-notice" class="config-box" style="display:none;">
+    <h3>⚙️ Firebase einrichten (einmalig, 5 Minuten)</h3>
+    <p>Damit alle Mitglieder des Bison Trüpplis dieselben Daten sehen, braucht die App eine Firebase-Datenbank.</p>
+    <ol>
+      <li>Gehe zu <strong><a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a></strong> und erstelle ein neues Projekt (z.B. <code>bison-trueppli</code>).</li>
+      <li>Klicke auf <strong>Firestore Database</strong> → <strong>Datenbank erstellen</strong> → Testmodus (30 Tage).</li>
+      <li>Klicke oben auf <strong>Projekt-Einstellungen</strong> (Zahnrad) → <strong>Web-App hinzufügen</strong>.</li>
+      <li>Kopiere die <code>firebaseConfig</code> und ersetze den Platzhalter unten im &lt;script&gt;-Block dieser Datei.</li>
+    </ol>
+    <p>Danach lade die Datei auf GitHub Pages hoch und teile den Link mit allen – fertig!</p>
+  </div>
+
+  <div id="main-view">
+    <div class="loading">
+      <div class="loading-spinner">🦬</div>
+      <div>Lade Daten…</div>
+    </div>
+  </div>
+</main>
+
+<!-- Form Modal -->
+<div class="overlay" id="form-overlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="form-title">Neuer Nachtessen-Abend</div>
+      <button class="modal-close" onclick="closeForm()">×</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Restaurant *</label>
+      <input type="text" id="f-restaurant" placeholder="z.B. Kronenhalle, Zürich">
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Datum *</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ort</label>
+        <input type="text" id="f-location" placeholder="Stadt">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Teilnehmer</label>
+      <div class="participants-input-row">
+        <input type="text" id="f-part-inp" placeholder="Name eingeben…" onkeydown="if(event.key==='Enter'){addPart();event.preventDefault();}">
+        <button class="btn btn-sm" onclick="addPart()">+ Hinzufügen</button>
+      </div>
+      <div class="participants-chips" id="f-parts"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Bewertung</label>
+      <div class="star-picker" id="f-stars">
+        <button type="button" onclick="setStar(1)">★</button>
+        <button type="button" onclick="setStar(2)">★</button>
+        <button type="button" onclick="setStar(3)">★</button>
+        <button type="button" onclick="setStar(4)">★</button>
+        <button type="button" onclick="setStar(5)">★</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Fotos</label>
+      <div class="photo-drop" onclick="document.getElementById('f-photo-inp').click()">
+        <div class="photo-drop-icon">📷</div>
+        Fotos auswählen (JPG, PNG)
+      </div>
+      <input type="file" id="f-photo-inp" accept="image/*" multiple style="display:none;" onchange="handlePhotos(this)">
+      <div class="photo-thumbs" id="f-photo-thumbs"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Kommentar</label>
+      <textarea id="f-comment" placeholder="Wie war der Abend? Besondere Gerichte, Atmosphäre…"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeForm()">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveEntry()" id="save-btn">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, orderBy, query }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getStorage, ref, uploadString, getDownloadURL }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  // ============================================================
+  // 👇 HIER deine Firebase-Konfiguration einfügen
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyAZ7VlbSyjCf0U4x1cbeSMNK7CRzCVGvWs",
+    authDomain: "bison-trueppli.firebaseapp.com",
+    projectId: "bison-trueppli",
+    storageBucket: "bison-trueppli.firebasestorage.app",
+    messagingSenderId: "780995341208",
+    appId: "1:780995341208:web:93dccc1951d269efd919ed",
+    measurementId: "G-3JZC07FS2D"
+  };
+  // ============================================================
+
+  const CONFIGURED = !firebaseConfig.apiKey.includes('DEIN');
+
+  let app, db, storage;
+  if (CONFIGURED) {
+    app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    storage = getStorage(app);
+  } else {
+    document.getElementById('firebase-config-notice').style.display = 'block';
+    document.getElementById('main-view').innerHTML = demoHTML();
+    document.getElementById('add-btn').style.display = 'flex';
+  }
+
+  // ---- State ----
+  let entries = [];
+  let editingId = null;
+  let viewingId = null;
+  let editParts = [];
+  let editStar = 0;
+  let editPhotos = []; // base64 strings
+  let editPhotoURLs = []; // already-uploaded URLs (on edit)
+
+  // ---- Load ----
+  async function load() {
+    if (!CONFIGURED) return;
+    document.getElementById('main-view').innerHTML = loadingHTML();
+    try {
+      const q = query(collection(db, 'nachtessen'), orderBy('date', 'desc'));
+      const snap = await getDocs(q);
+      entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById('add-btn').style.display = 'flex';
+      render();
+    } catch(e) {
+      document.getElementById('main-view').innerHTML = `<div class="loading">❌ Fehler beim Laden: ${e.message}</div>`;
+    }
+  }
+
+  function loadingHTML() {
+    return `<div class="loading"><div class="loading-spinner">🦬</div><div>Lade Daten…</div></div>`;
+  }
+
+  function demoHTML() {
+    return `<div class="empty">
+      <div class="empty-icon">🍽️</div>
+      <h3>Bereit für den ersten Abend?</h3>
+      <p>Richte Firebase ein (Anleitung oben), dann kann der Spass losgehen.<br>Danach einfach auf <strong>+ Neuer Abend</strong> klicken.</p>
+    </div>`;
+  }
+
+  // ---- Render list ----
+  function render() {
+    const view = document.getElementById('main-view');
+    if (viewingId) { renderDetail(); return; }
+    if (entries.length === 0) {
+      view.innerHTML = `<div class="empty">
+        <div class="empty-icon">🍽️</div>
+        <h3>Noch kein Nachtessen erfasst</h3>
+        <p>Klickt auf <strong>+ Neuer Abend</strong> und dokumentiert euren ersten gemeinsamen Abend!</p>
+      </div>`;
+      return;
+    }
+    const sorted = [...entries].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+    view.innerHTML = `
+      <div class="action-bar">
+        <div class="action-bar-left">
+          <span class="count-badge">${sorted.length} Abend${sorted.length!==1?'e':''}</span>
+        </div>
+      </div>
+      <div class="cards">${sorted.map(cardHTML).join('')}</div>`;
+  }
+
+  function starsHTML(n, cls='star', size=15) {
+    return [1,2,3,4,5].map(i=>
+      `<span class="${i<=n?'star-on':'star-off'}" style="font-size:${size}px;">★</span>`
+    ).join('');
+  }
+
+  function cardHTML(e) {
+    const img = e.photos && e.photos.length
+      ? `<div class="card-img"><img src="${e.photos[0]}" alt="Foto" loading="lazy"></div>`
+      : `<div class="card-img">🍴</div>`;
+    const chips = (e.participants||[]).slice(0,5).map(p=>`<span class="chip">${esc(p)}</span>`).join('')
+      + (e.participants&&e.participants.length>5?`<span class="chip chip-more">+${e.participants.length-5}</span>`:'');
+    return `<div class="card" onclick="window._viewEntry('${e.id}')">
+      ${img}
+      <div class="card-body">
+        <div class="card-restaurant">${esc(e.restaurant||'Unbekannt')}</div>
+        <div class="card-meta">
+          <span>📅 ${fmtDate(e.date)}</span>
+          ${e.location?`<span>📍 ${esc(e.location)}</span>`:''}
+        </div>
+        <div class="card-footer">
+          <div>${starsHTML(e.stars||0)}</div>
+          <span style="font-size:12px;color:var(--text3)">${(e.participants||[]).length} Pers.</span>
+        </div>
+        ${chips?`<div class="participants-row">${chips}</div>`:''}
+      </div>
+    </div>`;
+  }
+
+  // ---- Detail ----
+  function renderDetail() {
+    const e = entries.find(x=>x.id===viewingId);
+    if (!e) { viewingId=null; render(); return; }
+    const view = document.getElementById('main-view');
+    const photosHTML = e.photos && e.photos.length
+      ? `<div class="detail-photos">${e.photos.map(p=>`<img src="${p}" alt="Foto" loading="lazy">`).join('')}</div>`
+      : `<div class="detail-photo-placeholder">🍴</div><br>`;
+    const partsHTML = (e.participants||[]).map(p=>`<span class="chip">${esc(p)}</span>`).join('') || '—';
+    view.innerHTML = `
+      <div class="detail-back">
+        <button class="btn btn-ghost btn-sm" onclick="window._backToList()">← Zurück zur Übersicht</button>
+      </div>
+      ${photosHTML}
+      <div class="detail-title">${esc(e.restaurant||'Unbekannt')}</div>
+      <div class="detail-subtitle">
+        <span>📅 ${fmtDate(e.date)}</span>
+        ${e.location?`<span>📍 ${esc(e.location)}</span>`:''}
+      </div>
+      <div class="detail-card">
+        <div class="detail-section-title">Details</div>
+        <div class="detail-row"><span class="lbl">Bewertung</span><span class="detail-stars">${starsHTML(e.stars||0,'',20)}</span></div>
+        <div class="detail-row"><span class="lbl">Teilnehmer</span><span style="display:flex;flex-wrap:wrap;gap:5px;">${partsHTML}</span></div>
+        ${e.comment?`<div class="detail-row"><span class="lbl">Kommentar</span><span class="detail-comment">${esc(e.comment)}</span></div>`:''}
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-sm" onclick="window._openEdit('${e.id}')">✏️ Bearbeiten</button>
+        <button class="btn btn-sm btn-danger" onclick="window._deleteEntry('${e.id}')">🗑 Löschen</button>
+      </div>`;
+  }
+
+  window._backToList = () => { viewingId=null; render(); };
+  window._viewEntry = (id) => { viewingId=id; render(); };
+  window._openEdit = (id) => openForm(id);
+
+  window._deleteEntry = async (id) => {
+    if (!confirm('Diesen Eintrag wirklich löschen?')) return;
+    if (CONFIGURED) {
+      await deleteDoc(doc(db, 'nachtessen', id));
+    }
+    entries = entries.filter(e=>e.id!==id);
+    viewingId=null; render();
+    toast('Eintrag gelöscht');
+  };
+
+  // ---- Form ----
+  window.openForm = (id=null) => {
+    editingId=id; editParts=[]; editStar=0; editPhotos=[]; editPhotoURLs=[];
+    const e = id ? entries.find(x=>x.id===id) : null;
+    document.getElementById('form-title').textContent = e ? 'Eintrag bearbeiten' : 'Neuer Nachtessen-Abend';
+    document.getElementById('f-restaurant').value = e?.restaurant||'';
+    document.getElementById('f-date').value = e?.date||new Date().toISOString().split('T')[0];
+    document.getElementById('f-location').value = e?.location||'';
+    document.getElementById('f-comment').value = e?.comment||'';
+    document.getElementById('f-part-inp').value = '';
+    if (e) {
+      editParts = [...(e.participants||[])];
+      editStar = e.stars||0;
+      editPhotoURLs = [...(e.photos||[])];
+    }
+    renderParts(); renderStars(); renderThumbs();
+    document.getElementById('form-overlay').style.display='flex';
+  };
+
+  window.closeForm = () => { document.getElementById('form-overlay').style.display='none'; };
+
+  window.addPart = () => {
+    const inp = document.getElementById('f-part-inp');
+    const v = inp.value.trim();
+    if (!v || editParts.includes(v)) return;
+    editParts.push(v); renderParts(); inp.value='';
+  };
+  window.rmPart = (n) => { editParts=editParts.filter(p=>p!==n); renderParts(); };
+
+  function renderParts() {
+    document.getElementById('f-parts').innerHTML = editParts.map(p=>
+      `<span class="chip-removable">${esc(p)}<button class="chip-rm" onclick="rmPart('${esc(p)}')">×</button></span>`
+    ).join('');
+  }
+
+  window.setStar = (n) => { editStar=n; renderStars(); };
+  function renderStars() {
+    document.querySelectorAll('#f-stars button').forEach((b,i)=>b.className=i<editStar?'on':'');
+  }
+
+  window.handlePhotos = (inp) => {
+    Array.from(inp.files).forEach(f=>{
+      const r=new FileReader();
+      r.onload=ev=>{ editPhotos.push(ev.target.result); renderThumbs(); };
+      r.readAsDataURL(f);
+    });
+  };
+  window.rmPhoto = (i,isURL) => {
+    if(isURL) editPhotoURLs.splice(i,1); else editPhotos.splice(i,1);
+    renderThumbs();
+  };
+  function renderThumbs() {
+    const all = [
+      ...editPhotoURLs.map((p,i)=>[p,i,true]),
+      ...editPhotos.map((p,i)=>[p,i,false])
+    ];
+    document.getElementById('f-photo-thumbs').innerHTML = all.map(([p,i,isURL])=>
+      `<div class="photo-thumb"><img src="${p}"><button class="thumb-rm" onclick="rmPhoto(${i},${isURL})">×</button></div>`
+    ).join('');
+  }
+
+  window.saveEntry = async () => {
+    const restaurant = document.getElementById('f-restaurant').value.trim();
+    if (!restaurant) { alert('Bitte Restaurantname eingeben.'); return; }
+    document.getElementById('save-btn').textContent='Speichern…';
+    document.getElementById('save-btn').disabled=true;
+
+    let photoURLs = [...editPhotoURLs];
+
+    // Upload new photos to Firebase Storage (base64)
+    if (CONFIGURED && editPhotos.length > 0) {
+      for (let i=0; i<editPhotos.length; i++) {
+        try {
+          const storageRef = ref(storage, `photos/${Date.now()}_${i}.jpg`);
+          await uploadString(storageRef, editPhotos[i], 'data_url');
+          const url = await getDownloadURL(storageRef);
+          photoURLs.push(url);
+        } catch(err) {
+          console.warn('Foto-Upload fehlgeschlagen:', err);
+          // store base64 directly as fallback
+          photoURLs.push(editPhotos[i]);
+        }
+      }
+    } else {
+      photoURLs = [...editPhotoURLs, ...editPhotos];
+    }
+
+    const entry = {
+      restaurant,
+      date: document.getElementById('f-date').value,
+      location: document.getElementById('f-location').value.trim(),
+      participants: [...editParts],
+      stars: editStar,
+      photos: photoURLs,
+      comment: document.getElementById('f-comment').value.trim(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (CONFIGURED) {
+      if (editingId) {
+        await updateDoc(doc(db,'nachtessen',editingId), entry);
+        entries = entries.map(e=>e.id===editingId?{id:editingId,...entry}:e);
+      } else {
+        entry.createdAt = new Date().toISOString();
+        const docRef = await addDoc(collection(db,'nachtessen'), entry);
+        entries.push({id:docRef.id,...entry});
+      }
+    } else {
+      // Demo mode: store locally
+      if (editingId) {
+        entries = entries.map(e=>e.id===editingId?{id:editingId,...entry}:e);
+      } else {
+        entries.push({id:Date.now().toString(),...entry});
+      }
+    }
+
+    document.getElementById('save-btn').textContent='Speichern';
+    document.getElementById('save-btn').disabled=false;
+    closeForm();
+    if (viewingId===editingId) renderDetail(); else render();
+    toast(editingId ? 'Eintrag aktualisiert ✓' : 'Neuer Abend gespeichert ✓');
+  };
+
+  // ---- Helpers ----
+  function fmtDate(d) {
+    if (!d) return '—';
+    const [y,m,day] = d.split('-');
+    return `${day}.${m}.${y}`;
+  }
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function toast(msg) {
+    const t = document.createElement('div');
+    t.className='toast'; t.textContent=msg;
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(), 2800);
+  }
+
+  load();
+</script>
+
+</body>
+</html>
